@@ -161,6 +161,7 @@
 
 {% block scripts %}
 <script>
+const NEXT = {{ next|tojson }} || '/lobbies';
 {% if google_setup %}
 
 function showSetupError(msg) {
@@ -182,7 +183,7 @@ document.getElementById('setup-btn').addEventListener('click', async () => {
     });
     const data = await res.json().catch(() => ({}));
     if (data.ok) {
-      window.location.href = '/lobbies';
+      window.location.href = NEXT;
       return;  // keep the button disabled; we're leaving the page
     }
     showSetupError(data.error || 'Failed to set username.');
@@ -241,7 +242,7 @@ async function submitForm(btnId, errorKey, url, payload) {
     });
     const data = await res.json().catch(() => ({}));
     if (data.ok) {
-      window.location.href = '/lobbies';
+      window.location.href = NEXT;
       return;  // keep the button disabled; we're leaving the page
     }
     showError(errorKey, data.error || 'Something went wrong. Please try again.');

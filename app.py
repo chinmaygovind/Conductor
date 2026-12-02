@@ -227,9 +227,16 @@ def require_login(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         if not get_current_user() and not session.get("guest_name"):
-            return redirect(url_for("login_page"))
+            return redirect(url_for("login_page", next=request.full_path.rstrip("?")))
         return f(*args, **kwargs)
     return decorated
+
+
+def _safe_next(nxt):
+    """A path on this site to return to after signing in, or "" for anything else."""
+    nxt = nxt or ""
+    ok = nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt
+    return nxt if ok and all(ord(c) >= 32 for c in nxt) else ""
 
 
 def _make_game_code() -> str:
@@ -369,10 +376,16 @@ def login_page():
     # nav is somebody who has decided to make a real one, and this is the page
     # that makes it - redirecting them to the lobbies made that link do
     # nothing. `?register=1` still opens the register tab.
+    # Kept in the session rather than only the URL, so it survives the round
+    # trip through Google and the username-setup step that can follow it.
+    if "next" in request.args:
+        session["login_next"] = _safe_next(request.args.get("next"))
+    nxt = session.get("login_next") or ""
     if get_current_user():
-        return redirect(url_for("lobbies"))
+        session.pop("login_next", None)
+        return redirect(nxt or url_for("lobbies"))
     google_setup = bool(request.args.get("google_setup"))
-    return render_template("login.html", google_enabled=GOOGLE_ENABLED,
+    return render_template("login.html", google_enabled=GOOGLE_ENABLED, next=nxt,
                            google_setup=google_setup,
                            git_version_name=GIT_VERSION_NAME,
                            git_commit_url=GIT_COMMIT_URL)
@@ -640,7 +653,7 @@ def google_callback():
 
     session.permanent = True
     session["user_id"] = user.id
-    return redirect(url_for("lobbies"))
+    return redirect(session.pop("login_next", None) or url_for("lobbies"))
 
 
 @app.route("/auth/google/setup", methods=["POST"])

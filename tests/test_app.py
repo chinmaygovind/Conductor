@@ -130,7 +130,19 @@ def test_a_guest_can_still_reach_the_login_page(client):
 def test_the_nav_points_a_guest_at_the_register_tab(client):
     assert json.loads(client.post("/guest", json={"name": "Guestina"}).data)["ok"]
     html = client.get("/lobbies").get_data(as_text=True)
-    assert 'href="/login?register=1"' in html
+    assert 'href="/login?register=1&next=/lobbies"' in html
+
+
+def test_logging_in_returns_to_the_page_that_asked(client):
+    html = client.get("/login?next=/leaderboard").get_data(as_text=True)
+    assert 'const NEXT = "/leaderboard"' in html
+    create_and_login(client, "cameback")
+    assert client.get("/login").headers["Location"].endswith("/leaderboard")
+
+
+def test_login_ignores_a_next_that_leaves_the_site(client):
+    html = client.get("/login?next=//evil.example").get_data(as_text=True)
+    assert 'const NEXT = ""' in html
 
 
 def test_an_account_is_still_sent_to_the_lobbies(client):

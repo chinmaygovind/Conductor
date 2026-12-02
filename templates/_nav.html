@@ -11,7 +11,7 @@
     {% if user %}
       <a href="/account" class="site-nav-link {% if active_page == 'account' %}active{% endif %}">ACCOUNT</a>
     {% else %}
-      <a href="/login?register=1" class="site-nav-link">CREATE ACCOUNT</a>
+      <a href="/login?register=1&next={{ request.full_path.rstrip('?')|urlencode }}" class="site-nav-link">CREATE ACCOUNT</a>
     {% endif %}
   </div>
 </nav>
