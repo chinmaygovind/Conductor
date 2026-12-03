@@ -1739,21 +1739,6 @@ body.spectating #draw-blind-btn { display: none; }
 }
 .btn-logout:hover { border-color: var(--red); color: var(--red); }
 
-.btn-notify {
-  padding: 0.4rem 0.9rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  color: var(--text-muted);
-  font-family: 'Cinzel', serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.btn-notify:hover { border-color: var(--gold); color: var(--gold); }
-.btn-notify.active { border-color: var(--gold); color: var(--gold); background: rgba(200,168,75,0.12); }
-
 .lobbies-body {
   max-width: 820px;
   margin: 0 auto;
@@ -2354,29 +2339,6 @@ body.spectating #draw-blind-btn { display: none; }
   border-top: 1px solid var(--border);
   margin: 0.25rem 0;
 }
-
-.account-notify-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.notify-toggle {
-  padding: 0.45rem 1rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-muted);
-  font-family: 'Cinzel', serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-.notify-toggle:hover { border-color: var(--gold); color: var(--gold); }
-.notify-toggle.notify-on { border-color: var(--gold); color: var(--gold); background: rgba(200,168,75,0.12); }
 
 .account-danger-link {
   color: var(--text-muted);

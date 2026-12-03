@@ -591,12 +591,15 @@ def test_account_update_will_not_change_a_username_or_email(client, flask_app):
         assert user.email != "new@example.com"
 
 
-def test_account_update_still_takes_a_phone_number(client):
-    """The one identity-ish field that did *not* move: it is TTR's own game
-    alert setting rather than anything the other three games share."""
+def test_phone_numbers_are_gone(client):
+    """Signing up never asks for one (an empty phone used to 500 the
+    register route), and the settings route no longer takes one."""
+    resp = client.post("/register", json={"username": "nophone", "email": "np@example.com",
+                                          "password": "hunter2hunter2", "phone": None})
+    assert resp.status_code in (200, 302)
     create_and_login(client, "phone_update")
     resp = client.post("/account/update", json={"field": "phone", "value": "+1 555 123 4567"})
-    assert json.loads(resp.data)["ok"]
+    assert resp.status_code == 400
 
 
 # ---------------------------------------------------------------------------

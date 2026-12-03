@@ -99,23 +99,6 @@
         </div>
       </div>
 
-      <!-- Phone -->
-      <div class="account-field-group">
-        <div class="account-field-label">
-          PHONE NUMBER
-          <span class="account-field-optional">(optional — for game alerts)</span>
-        </div>
-        <div class="account-field-row">
-          <input type="tel" class="account-input" id="field-phone"
-                 value="{{ user.phone or '' }}" placeholder="+1 555 123 4567"
-                 autocomplete="tel"/>
-          <button class="account-save-btn" data-field="phone">Save</button>
-        </div>
-        <div class="account-field-hint" id="hint-phone"></div>
-      </div>
-
-      <div class="account-divider"></div>
-
       <!-- Password -->
       <div class="account-section-title" style="margin-top:0;">CHANGE PASSWORD</div>
 
@@ -134,23 +117,6 @@
           <button class="account-save-btn" data-field="password">Save</button>
         </div>
         <div class="account-field-hint" id="hint-password"></div>
-      </div>
-
-      <div class="account-divider"></div>
-
-      <!-- Notification preference -->
-      <div class="account-section-title" style="margin-top:0;">NOTIFICATIONS</div>
-      <div class="account-notify-row">
-        <div>
-          <div style="font-size:0.9rem;color:var(--text);">Game start alerts</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">
-            Get a text or email when someone creates a new game lobby.
-          </div>
-        </div>
-        <button class="notify-toggle {% if user.notify_new_game %}notify-on{% endif %}"
-                id="notify-toggle-btn">
-          {{ "🔔 ON" if user.notify_new_game else "🔕 OFF" }}
-        </button>
       </div>
 
       <div class="account-divider"></div>
@@ -253,7 +219,7 @@ document.querySelectorAll('.account-save-btn').forEach(btn => {
 });
 
 // Enter-key shortcut on text inputs
-['username', 'email', 'phone'].forEach(f => {
+['username', 'email'].forEach(f => {
   const el = document.getElementById('field-' + f);
   if (el) el.addEventListener('keydown', e => {
     if (e.key === 'Enter') document.querySelector(`[data-field="${f}"]`).click();
@@ -361,17 +327,5 @@ document.getElementById('friend-username-input').addEventListener('keydown', e =
 
 loadFriends();
 
-// Notify toggle
-document.getElementById('notify-toggle-btn').addEventListener('click', async () => {
-  const btn = document.getElementById('notify-toggle-btn');
-  btn.disabled = true;
-  const res = await fetch('/settings/notify', { method: 'POST' });
-  const data = await res.json();
-  if (data.ok) {
-    btn.classList.toggle('notify-on', data.notify);
-    btn.textContent = data.notify ? '🔔 ON' : '🔕 OFF';
-  }
-  btn.disabled = false;
-});
 </script>
 {% endblock %}

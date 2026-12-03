@@ -378,22 +378,5 @@ socket.on('lobbies_update', (data) => {
   }
 });
 
-// Notify toggle
-const notifyBtn = document.getElementById('notify-btn');
-if (notifyBtn) {
-  notifyBtn.addEventListener('click', async () => {
-    notifyBtn.disabled = true;
-    const res = await fetch('/settings/notify', { method: 'POST' });
-    const data = await res.json();
-    if (data.ok) {
-      notifyBtn.classList.toggle('active', data.notify);
-      notifyBtn.textContent = (data.notify ? '🔔' : '🔕') + ' Notify Me';
-      notifyBtn.title = data.notify
-        ? 'Notifications on — click to turn off'
-        : 'Get notified when a new game starts';
-    }
-    notifyBtn.disabled = false;
-  });
-}
 </script>
 {% endblock %}

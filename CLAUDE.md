@@ -96,7 +96,7 @@ commit on a stale session). Keep this branch intact when editing bot orchestrati
 The client merges `game_state_update` carefully so it never clobbers private hand/ticket data.
 
 ### Accounts, ELO & social (`models.py`)
-- `User` — username/email, optional password hash **or** `google_id`, notify flags, and stats
+- `User` — username/email, optional password hash **or** `google_id`, and stats
   (`elo` with tiers via `elo_tier`, games/wins, `total_points`). Guests get a session-only identity.
 - `Game` — `code`, `status`, `map_variant`, `state_json`, and `replay_json` (append-only action log
   powering `/replay/<code>`).
@@ -109,8 +109,10 @@ The client merges `game_state_update` carefully so it never clobbers private han
   decided to make a real account was sent back where they started. Only
   `get_current_user()` is redirected now; `?register=1` (which the nav already
   carried) still opens the register tab.
-- **Auth routes:** `/login`, `/register`, `/guest`, `/auth/google[/callback]`. Email (SMTP) and
-  SMS (Twilio) notifications are optional, configured via env; absent creds just disable them.
+- **Auth routes:** `/login`, `/register`, `/guest`, `/auth/google[/callback]`. There are no
+  phone numbers or new-game alerts any more (removed Dec 2026: the text/email alerts were
+  unused, and an empty phone on sign-up 500'd `/register`). `users.phone` and
+  `users.notify_new_game` are still columns because the table is shared; nothing reads them.
 - **Other surfaces:** `/leaderboard`, `/account`, `/account/history`, `/replay/<code>`, and an
   `/admin` DB browser (view/edit/delete rows) — treat admin routes as trusted/internal.
 
@@ -145,8 +147,8 @@ These files are in `.gitignore` now so a stray local copy cannot be committed ba
 follow-up if Asmodee ever asks for one.
 
 ### Config & secrets
-Env is loaded from `.env` (gitignored). Keys: `SECRET_KEY`, `PORT`, `SITE_URL`, `DATABASE_URL`
-(SQLite default → `instance/tickettoride.db`; set for PostgreSQL), `SMTP_*`, `TWILIO_*`, and
+Env is loaded from `.env` (gitignored). Keys: `SECRET_KEY`, `PORT`, `DATABASE_URL`
+(SQLite default → `instance/tickettoride.db`; set for PostgreSQL), and
 `CLAUDE_BOT_ITER`. Google OAuth client creds are stored in the DB (set via `/auth/google/setup`),
 not env.
 
