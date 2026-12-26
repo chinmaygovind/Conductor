@@ -73,7 +73,8 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 730          # two years
 # plainly an asset.
 # **PDFs are deliberately not in this list**: the resume is the one file on the
 # site whose downloads are worth counting.
-SKIP_PREFIXES = ("/static/", "/socket.io/", "/api/presence", "/api/ping")
+SKIP_PREFIXES = ("/static/", "/socket.io/", "/api/presence", "/api/ping",
+                 "/api/clicker/")  # the CIS 5810 phone clicker polls this several times a second
 ASSET_RE = re.compile(
     r"\.(css|js|mjs|map|json|png|jpe?g|gif|svg|webp|avif|ico|bmp"
     r"|woff2?|ttf|otf|eot|mp3|wav|ogg|m4a|mp4|webm|wasm)$", re.I)
@@ -413,10 +414,13 @@ def _session_id(db, visitor, at):
 
 
 def _last_session(db, visitor):
+    # By `ts`, which is in the index beside `visitor_id`. By `id` it read and
+    # sorted every row the visitor ever made: 3s for a regular with 113,000,
+    # holding up everybody on a one-worker service.
     try:
         row = db.session.execute(text(
             "SELECT session_id, ts FROM site_visits WHERE visitor_id = :v"
-            " ORDER BY id DESC LIMIT 1"), {"v": visitor}).first()
+            " ORDER BY ts DESC LIMIT 1"), {"v": visitor}).first()
     except Exception:                                    # noqa: BLE001
         return None
     if not row or not row[0]:
