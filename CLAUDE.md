@@ -60,7 +60,7 @@ map-aware branch reads it.
 
 ### Two maps share one engine
 `game_logic.py` is map-agnostic and dispatches on `state["map"]` via `_map_data()`:
-- **USA:** `game_data_na.py` (36 cities, 99 routes, 30 tickets), `route_segments.py` for SVG.
+- **USA:** `game_data_na.py` (36 cities, 100 routes, 30 tickets), `route_segments.py` for SVG.
 - **Europe:** `game_data_europe.py`, `route_segments_europe.py`, plus Europe-only mechanics —
   **tunnels** (`resolve_tunnel` socket event / `bot_resolve_tunnel`), **stations**
   (`place_station`), and **ferries**. When touching game rules, check whether a branch is

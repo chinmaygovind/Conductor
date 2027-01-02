@@ -968,3 +968,39 @@ def test_public_state_hides_other_tickets(two_player_specs):
     state["player_states"][other]["tickets"] = [1, 2]
     pub = logic.get_public_state(state, pid)
     assert pub["players"][other]["tickets"] == []
+
+
+def test_usa_board_is_complete():
+    """The board has 100 routes; Chicago-Pittsburgh and Atlanta-Raleigh once
+    shipped with only one of their two tracks."""
+    from collections import Counter
+    from game_data_na import ROUTES, DOUBLE_ROUTE_GROUPS
+    from route_segments import ROUTE_SEGMENTS
+
+    assert len(ROUTES) == 100
+    assert len({r["id"] for r in ROUTES}) == 100
+    pairs = Counter(frozenset((r["city1"], r["city2"])) for r in ROUTES)
+    assert pairs[frozenset(("Chicago", "Pittsburgh"))] == 2
+    assert pairs[frozenset(("Atlanta", "Raleigh"))] == 2
+    # Every doubled pair is grouped, so the one-track rule for 2-3 players applies.
+    assert len(DOUBLE_ROUTE_GROUPS) == sum(n == 2 for n in pairs.values())
+    assert all(len(ids) == 2 for ids in DOUBLE_ROUTE_GROUPS.values())
+    for r in ROUTES:
+        assert len(ROUTE_SEGMENTS[r["id"]]) == r["length"], r
+
+
+def test_rejected_initial_ticket_goes_to_the_bottom():
+    """It used to go on top, so the next player to draw got the rejects."""
+    import game_logic
+
+    players = [{"id": i, "name": str(i), "color": c, "turn_order": i}
+               for i, c in ((1, "red"), (2, "blue"))]
+    state = game_logic.init_game_state(players)
+    rejected = []
+    for pid in ("1", "2"):
+        pending = list(state["player_states"][pid]["pending_tickets"])
+        rejected.append(pending[2])
+        assert game_logic.keep_initial_tickets(state, pid, pending[:2])["ok"]
+    assert state["dest_deck"][-2:] == rejected
+    drawn = game_logic.draw_destination_tickets(state, "1")["tickets"]
+    assert not {t["id"] for t in drawn} & set(rejected)

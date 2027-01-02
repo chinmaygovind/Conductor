@@ -173,7 +173,8 @@ def keep_initial_tickets(state: dict, player_id: str, keep_ids: list[int]) -> di
 
     ps["tickets"].extend(keep_ids)
     returned = [t for t in pending if t not in keep_ids]
-    state["dest_deck"] = returned + state["dest_deck"]
+    # Draws come off the front of dest_deck, so the bottom of the deck is the end.
+    state["dest_deck"].extend(returned)
     ps["pending_tickets"] = []
     # If the long ticket was discarded, clear its marker
     if ps.get("long_ticket_id") and ps["long_ticket_id"] not in keep_ids:
