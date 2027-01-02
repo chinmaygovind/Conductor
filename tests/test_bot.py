@@ -365,11 +365,17 @@ def test_fish_bot_keeps_high_value_tickets(two_player_specs):
 
 
 def test_claude_bot_keeps_affordable_opening(two_player_specs):
-    # At game start (45 trains) claude_bot should keep all reachable tickets —
+    # At game start (45 trains) claude_bot should keep all three tickets when they overlap —
     # an affordable plan has no dead weight to drop. Matches winner behavior.
     state = make_state(two_player_specs)
     pid = "1"
-    pending = state["player_states"][pid]["pending_tickets"]
+    # A fixed hand: on a random deal the bot rightly drops a ticket ~11% of the time.
+    from game_data_na import TICKET_BY_ID
+    pairs = [{"New York", "Atlanta"}, {"Toronto", "Miami"}, {"Boston", "Miami"}]
+    pending = [tid for tid, t in TICKET_BY_ID.items()
+               if {t["city1"], t["city2"]} in pairs]
+    assert len(pending) == 3
+    state["player_states"][pid]["pending_tickets"] = pending
     keep = bot_keep_initial_tickets(state, pid, pending, "claude_bot")
     assert len(keep) == len(pending)
     assert all(k in pending for k in keep)
